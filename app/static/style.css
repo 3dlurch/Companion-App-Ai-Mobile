@@ -1,0 +1,513 @@
+:root {
+    --bg-color: #022c22;
+    /* Emerald 950 */
+    --card-bg: rgba(6, 78, 59, 0.7);
+    /* Emerald 900 Glass */
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --accent-color: #10b981;
+    /* Emerald 500 */
+    --accent-hover: #059669;
+    /* Emerald 600 */
+    --success-color: #10b981;
+    --danger-color: #ef4444;
+    --border-radius: 16px;
+    --transition: 0.3s ease;
+}
+
+/* Background Layers */
+#bgCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    pointer-events: none;
+}
+
+.orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(100px);
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.4;
+    animation: pulse-glow 10s infinite alternate;
+}
+
+.orb-1 {
+    top: 10%;
+    left: 10%;
+    width: 300px;
+    height: 300px;
+    background: var(--accent-color);
+}
+
+.orb-2 {
+    bottom: 20%;
+    right: 10%;
+    width: 250px;
+    height: 250px;
+    background: #34d399;
+    /* Emerald 400 */
+    animation-delay: 2s;
+}
+
+@keyframes pulse-glow {
+    0% {
+        opacity: 0.3;
+        transform: scale(1);
+    }
+
+    100% {
+        opacity: 0.6;
+        transform: scale(1.2);
+    }
+}
+
+/* Glassmorphism Utility */
+.glass,
+.card,
+.day-card {
+    background: rgba(30, 41, 59, 0.6) !important;
+    /* Force override for existing cards */
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    min-height: 100vh;
+    /* Mobile Viewport Fix */
+    min-height: -webkit-fill-available;
+    padding: 20px;
+    padding-top: env(safe-area-inset-top, 20px);
+    padding-bottom: env(safe-area-inset-bottom, 20px);
+    padding-left: env(safe-area-inset-left, 20px);
+    padding-right: env(safe-area-inset-right, 20px);
+    display: flex;
+    justify-content: center;
+    overflow-x: hidden;
+    /* Prevent horizontal scroll */
+}
+
+.container {
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    /* Ensure content is not hidden behind nav */
+    padding-bottom: 80px;
+}
+
+/* Logo Styles */
+.app-header {
+    display: flex;
+    justify-content: center;
+    padding: 10px 0;
+    margin-bottom: 20px;
+}
+
+.logo-container {
+    position: relative;
+    width: 100%;
+    max-width: 60vw;
+    /* Prevent overflow on small screens */
+    /* Adjust based on actual image ratio */
+    display: flex;
+    justify-content: center;
+}
+
+.app-logo {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 0 10px rgba(6, 182, 212, 0.5));
+}
+
+.eye-glow {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background-color: red;
+    border-radius: 50%;
+    top: calc(25% - 10px);
+    /* Approximate Eye Position - TUNING: Moved UP 10px from 25% (was 15px, moved down 5px) */
+    left: 85%;
+    /* Approximate Eye Position - TUNING: Moved LEFT from 86% */
+    box-shadow: 0 0 10px red, 0 0 20px red;
+    opacity: 0;
+    animation: eye-blink 4s infinite;
+    pointer-events: none;
+}
+
+@keyframes eye-blink {
+
+    0%,
+    90% {
+        opacity: 0;
+        transform: scale(1);
+    }
+
+    92% {
+        opacity: 0.8;
+        transform: scale(1.5);
+    }
+
+    94% {
+        opacity: 1;
+        transform: scale(1.2);
+    }
+
+    96% {
+        opacity: 0.8;
+        transform: scale(1.5);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1);
+    }
+}
+
+/* Kacheln / Cards */
+.card {
+    background-color: var(--card-bg);
+    border-radius: var(--border-radius);
+    padding: 24px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    transition: transform var(--transition);
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+h2 {
+    font-size: 1.25rem;
+    margin-bottom: 16px;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Input Form Styles */
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+textarea {
+    width: 100%;
+    background-color: rgba(6, 78, 59, 0.5);
+    /* Emerald 900 50% */
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 16px;
+    color: white;
+    font-size: 1rem;
+    resize: vertical;
+    min-height: 120px;
+    outline: none;
+    transition: border-color var(--transition);
+}
+
+textarea:focus {
+    border-color: var(--accent-color);
+}
+
+.controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+select {
+    background-color: rgba(6, 78, 59, 0.5);
+    /* Emerald 900 50% */
+    color: white;
+    border: none;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    outline: none;
+}
+
+.btn {
+    border: none;
+    border-radius: 50px;
+    /* Pill Shape */
+    padding: 14px 28px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--transition), transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.btn:active {
+    transform: scale(0.98);
+}
+
+.btn-primary {
+    background-color: var(--accent-color);
+    color: white;
+    /* Weiß auf dunklem Background ist Standard, aber wir können es explizit machen */
+    flex-grow: 1;
+}
+
+/* Helleres Design Wunsch: Wir machen den Hover heller */
+.btn-primary:hover {
+    background-color: #34d399;
+    /* Emerald 400 */
+    box-shadow: 0 0 15px rgba(52, 211, 153, 0.4);
+}
+
+.btn-icon {
+    background-color: #475569;
+    color: var(--text-primary);
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border-radius: 50%;
+}
+
+.btn-icon.recording {
+    background-color: var(--danger-color);
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+    }
+
+    70% {
+        box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+    }
+}
+
+/* Toast Notification */
+.toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background-color: var(--success-color);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 50px;
+    font-weight: 600;
+    opacity: 0;
+    transition: all 0.5s ease;
+    z-index: 1000;
+}
+
+.toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+}
+
+/* Mobile Optimizations */
+/* Mobile Optimizations - Pixel 9 Pro specific fixes */
+@media (max-width: 480px) {
+    body {
+        padding: 10px;
+        /* Reduce padding on small screens */
+    }
+
+    .container {
+        padding: 0;
+        /* Container padding removed as body has padding */
+        /* Small margin on sides */
+        margin-bottom: 90px;
+        width: 100%;
+    }
+
+    .card {
+        border-radius: var(--border-radius) !important;
+        /* Keep rounding */
+        margin-bottom: 16px;
+    }
+
+    .view-container {
+        width: 100%;
+    }
+}
+
+/* Bottom Navigation */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background-color: var(--card-bg);
+    display: flex;
+    justify-content: space-around;
+    padding: 12px 0;
+    border-top: 1px solid #334155;
+    z-index: 100;
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    /* Smaller text for cleaner look */
+    gap: 6px;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 12px;
+    transition: background 0.2s;
+}
+
+.nav-item:active {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.nav-item ion-icon {
+    font-size: 1.5rem;
+}
+
+.nav-item.active {
+    color: var(--accent-color);
+}
+
+/* Timesheet Swipe Cards */
+.day-card {
+    background-color: var(--card-bg);
+    border-radius: var(--border-radius);
+    padding: 24px;
+    animation: fadeSlide 0.3s ease;
+    user-select: none;
+    /* Prevent text selection while swiping */
+}
+
+@keyframes fadeSlide {
+    from {
+        opacity: 0;
+        transform: translateX(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.day-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 12px;
+}
+
+.date-sub {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.day-badges {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.badge-holiday {
+    background-color: rgba(239, 68, 68, 0.2);
+    color: var(--danger-color);
+}
+
+.badge-weekend {
+    background-color: rgba(59, 130, 246, 0.2);
+    color: var(--accent-color);
+}
+
+.day-stats-row {
+    display: flex;
+    justify-content: space-between;
+    background-color: rgba(6, 78, 59, 0.3);
+    /* Emerald 900 30% */
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.stat-box {
+    text-align: center;
+}
+
+.stat-box .label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+}
+
+.stat-box .val {
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.entries-list {
+    min-height: 100px;
+}
+
+.entry-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+    /* Emerald 500 20% */
+}
+
+.btn-icon-small {
+    background: transparent;
+    color: var(--danger-color);
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 4px;
+}
+
+.day-pagination {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}

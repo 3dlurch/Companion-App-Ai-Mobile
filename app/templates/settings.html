@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Einstellungen - Companion</title>
+    <link rel="stylesheet" href="/static/style.css?v=8">
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+    <style>
+        .settings-group {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+        }
+
+        .settings-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .settings-input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: white;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="bgCanvas"></canvas>
+
+    <div class="view-container" style="padding-bottom: 80px;">
+        <div class="container">
+            <header class="app-header">
+                <div class="logo-container">
+                    <button onclick="window.location.href='/'" class="btn-icon" style="margin-right: 10px;">
+                        <ion-icon name="arrow-back-outline"></ion-icon>
+                    </button>
+                    <h2>Einstellungen</h2>
+                </div>
+            </header>
+
+
+
+            <div class="card">
+                <h2><ion-icon name="git-network-outline"></ion-icon> Integrationen</h2>
+                <div class="settings-group">
+                    <label class="settings-label">n8n Webhook (Notes)</label>
+                    <input type="text" id="n8n_webhook_notes" class="settings-input" placeholder="https://n8n...">
+
+
+                </div>
+            </div>
+
+            <button id="saveSettingsBtn" class="btn btn-primary" style="margin-top: 20px;">
+                <ion-icon name="save-outline"></ion-icon> Speichern
+            </button>
+        </div>
+    </div>
+
+    <script src="/static/particles.js?v=8"></script>
+
+    <script>
+        // Correct script block
+        async function loadSettings() {
+            try {
+                const res = await fetch('/api/settings/');
+                if (!res.ok) return;
+                const settings = await res.json();
+
+                settings.forEach(setting => {
+                    const input = document.getElementById(setting.key);
+                    if (input) {
+                        input.value = setting.value;
+                    }
+                });
+            } catch (e) {
+                console.error("Failed to load settings", e);
+            }
+        }
+
+        document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
+            const updates = [];
+
+            const keys = [
+                'n8n_webhook_notes'
+            ];
+
+            keys.forEach(key => {
+                const el = document.getElementById(key);
+                if (el) {
+                    updates.push({ key: key, value: el.value.trim() });
+                }
+            });
+
+            try {
+                const res = await fetch('/api/settings/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ settings: updates })
+                });
+
+                if (res.ok) {
+                    alert("Einstellungen gespeichert!");
+                } else {
+                    alert("Fehler beim Speichern");
+                }
+            } catch (e) {
+                console.error(e);
+                alert("Fehler beim Speichern");
+            }
+        });
+
+        loadSettings();
+    </script>
+</body>
+
+</html>

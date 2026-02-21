@@ -1,0 +1,36 @@
+
+# Git
+.git
+.gitignore
+
+# Python
+.venv
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Apps / Environments
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.example
+
+# Docker / Deployment
+docker-compose.yml
+deploy_helper.ps1
+Dockerfile
+RCLONE_GUIDE.md
+README.md
+reproduce_issue.py
+
+# Data
+data/
+logs/

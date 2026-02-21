@@ -1,0 +1,30 @@
+services:
+  app:
+    image: companion-app-app
+    # build: .  <-- We build manually now to force update
+    container_name: companion_app
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+      - app_data:/app/data
+      - app_data:/app/data
+      # Add Drive Mount (Host Path : Container Path)
+      - /home/emi/ip-upload:/app/drive_upload
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=sqlite:///data/companion.db
+      # Variables are loaded from .env file via env_file directive
+      # We do NOT pass them explicitly here to avoid "variable not set" errors from host
+    restart: unless-stopped
+    networks:
+      - companion_net
+
+volumes:
+  app_data:
+
+
+networks:
+  companion_net:
+    driver: bridge

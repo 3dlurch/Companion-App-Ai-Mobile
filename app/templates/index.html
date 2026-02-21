@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Companion</title>
+    <link rel="stylesheet" href="/static/style.css?v=8">
+    <link rel="manifest" href="/static/manifest.json?v=8">
+
+    <!-- iOS Support -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="/static/AppIcons/Assets.xcassets/AppIcon.appiconset/180.png">
+
+    <!-- Ionicons for neat Icons -->
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+</head>
+
+<body>
+    <!-- Interactive Background -->
+    <canvas id="bgCanvas"></canvas>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <script src="/static/particles.js?v=8"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/static/sw.js')
+                    .then(registration => {
+                        console.log('ServiceWorker registered:', registration.scope);
+                    })
+                    .catch(err => {
+                        console.log('ServiceWorker registration failed:', err);
+                    });
+            });
+        }
+    </script>
+
+    <!-- DASHBOARD VIEW (Timer) -->
+    <div class="view-container" id="view-dashboard">
+        <div class="container">
+            <header class="app-header">
+                <div class="logo-container">
+                    <img src="/static/AppIcons/CAI-Logo.png" alt="Companion AI Logo" class="app-logo">
+                    <div class="eye-glow"></div>
+                </div>
+                <button id="fullscreenBtn" class="btn-icon-small"
+                    style="position: absolute; right: 20px; top: 20px; color: var(--accent-color);">
+                    <ion-icon name="expand-outline" style="font-size: 1.5rem;"></ion-icon>
+                </button>
+            </header>
+
+            <!-- Time Tracking Section -->
+            <div class="card" id="timeTrackingCard">
+                <h2><ion-icon name="time-outline"></ion-icon> Arbeitszeit</h2>
+
+                <div style="text-align: center; margin: 20px 0;">
+                    <div id="timerDisplay" style="font-size: 3rem; font-weight: 700; font-family: monospace;">00:00:00
+                    </div>
+                    <div id="timerStatus" style="color: var(--text-secondary); margin-top: 5px;">Bereit</div>
+                </div>
+
+                <div class="controls">
+                    <button id="startTimerBtn" class="btn btn-primary" style="background-color: var(--success-color);">
+                        <ion-icon name="play-outline"></ion-icon> Start
+                    </button>
+                    <button id="stopTimerBtn" class="btn btn-primary"
+                        style="background-color: var(--danger-color); display: none;">
+                        <ion-icon name="stop-outline"></ion-icon> Stop
+                    </button>
+                </div>
+            </div>
+
+            <!-- Private Project Section -->
+            <div class="card" id="privateProjectCard" style="border-left: 4px solid var(--accent-color);">
+                <h2><ion-icon name="construct-outline"></ion-icon> Privat Projekt</h2>
+                <div class="input-group">
+                    <input type="text" id="privateDesc" placeholder="Was machst du? (z.B. Garage)"
+                        style="padding: 12px; border-radius: 8px; border: none; background: rgba(6, 78, 59, 0.5); color: white;">
+
+                    <div class="controls">
+                        <button id="startPrivateBtn" class="btn btn-primary"
+                            style="background-color: var(--accent-color);">
+                            <ion-icon name="play-outline"></ion-icon> Start
+                        </button>
+                        <button id="stopPrivateBtn" class="btn btn-primary"
+                            style="background-color: var(--danger-color); display: none;">
+                            <ion-icon name="stop-outline"></ion-icon> Stop
+                        </button>
+                    </div>
+                    <div id="privateTimerStatus"
+                        style="text-align: center; color: var(--text-secondary); font-size: 0.9rem; margin-top: 8px;">
+                        Bereit
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+
+    <!-- DATA VIEW (Uploads & Notes) -->
+    <div class="view-container" id="view-data" style="display: none; padding-bottom: 80px;">
+        <div class="container">
+            <header class="app-header"> <!-- Header repeated or simplified? repeated for structure consistency -->
+                <div class="logo-container">
+                    <img src="/static/AppIcons/CAI-Logo.png" alt="Companion AI Logo" class="app-logo">
+                    <div class="eye-glow"></div>
+                </div>
+            </header>
+
+            <!-- Note Section (Moved Up) -->
+            <div class="card">
+                <h2><ion-icon name="create-outline"></ion-icon> Neue Notiz</h2>
+                <div class="input-group">
+                    <textarea id="noteContent" placeholder="Was gibt's Neues? ..."></textarea>
+
+                    <div class="controls">
+                        <select id="noteCategory">
+                            <option value="Idee">Ideen</option>
+                            <option value="Merken">Merken</option>
+                        </select>
+
+                        <button id="recordBtn" class="btn btn-icon" title="Spracheingabe">
+                            <ion-icon name="mic-outline"></ion-icon>
+                        </button>
+                    </div>
+
+                    <button id="saveNoteBtn" class="btn btn-primary">
+                        <ion-icon name="send-outline"></ion-icon> Speichern
+                    </button>
+                </div>
+            </div>
+
+            <!-- Camera / Upload Section (Moved Down) -->
+            <div class="card">
+                <h2><ion-icon name="camera-outline"></ion-icon> Scan / Upload</h2>
+                <div class="input-group">
+                    <div style="text-align: center; border: 2px dashed var(--accent-color); border-radius: 12px; padding: 20px; cursor: pointer;"
+                        id="dropZone">
+                        <ion-icon name="cloud-upload-outline"
+                            style="font-size: 3rem; color: var(--text-secondary);"></ion-icon>
+                        <p style="margin-top: 10px; color: var(--text-secondary);">Tippen für Kamera</p>
+                        <input type="file" id="fileInput" accept="image/*" capture="environment" style="display: none;">
+                    </div>
+
+                    <div id="filePreview"
+                        style="display: none; align-items: center; justify-content: space-between; background: rgba(6, 78, 59, 0.5); padding: 10px; border-radius: 8px;">
+                        <span id="fileName"
+                            style="font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px;"></span>
+                        <button class="btn btn-icon" id="clearFileBtn"
+                            style="width: 32px; height: 32px; background: var(--danger-color);">
+                            <ion-icon name="close-outline"></ion-icon>
+                        </button>
+                    </div>
+
+                    <button id="uploadBtn" class="btn btn-primary" disabled>
+                        <ion-icon name="cloud-upload-outline"></ion-icon> An Drive Senden
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TIMESHEET VIEW -->
+    <div class="view-container" id="view-timesheet" style="display: none; padding-bottom: 80px;">
+        <div class="container">
+            <!-- Simplified Header for Timesheet View to gain space? Or keep consistent? 
+                 Let's keep consistent layout but maybe smaller header. 
+                 Code request implies Header on every page. -->
+            <header class="app-header">
+                <div class="logo-container">
+                    <img src="/static/AppIcons/CAI-Logo.png" alt="Companion AI Logo" class="app-logo">
+                    <div class="eye-glow"></div>
+                </div>
+            </header>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <button class="btn btn-icon" id="prevMonthBtn"><ion-icon
+                        name="chevron-back-outline"></ion-icon></button>
+                <div style="text-align: center;">
+                    <h2 id="monthLabel" style="margin:0; font-size: 1.2rem;">Lade...</h2>
+                    <div style="font-size: 0.9rem; color: var(--text-secondary);">
+                        Konto: <span id="statsOvertime">--</span> <!-- Label "Saldo" to "Konto" -->
+                        (<span id="statsActual">--</span> / <span id="statsTarget">--</span>)
+                    </div>
+                </div>
+                <button class="btn btn-icon" id="nextMonthBtn"><ion-icon
+                        name="chevron-forward-outline"></ion-icon></button>
+            </div>
+
+            <!-- Action Bar -->
+            <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                <button class="btn"
+                    style="flex:1; background: var(--card-bg); border: 1px solid var(--accent-color); color: white; font-size: 0.9rem; border-radius: 50px;"
+                    onclick="window.open('/api/export/excel?type=work')">
+                    <ion-icon name="download-outline"></ion-icon> Job
+                </button>
+                <button class="btn"
+                    style="flex:1; background: var(--card-bg); border: 1px solid var(--accent-color); color: white; font-size: 0.9rem; border-radius: 50px;"
+                    onclick="window.open('/api/export/excel?type=private')">
+                    <ion-icon name="download-outline"></ion-icon> Privat
+                </button>
+            </div>
+
+            <!-- Swipe Container -->
+            <div id="daySwipeContainer" style="min-height: 400px; position: relative;">
+                <!-- Day Card injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 200; justify-content: center; align-items: center;">
+        <div class="card" style="width: 90%; max-width: 400px;">
+            <h2>Eintrag Bearbeiten</h2>
+            <div class="input-group">
+                <label style="font-size: 0.8rem; color: #aaa;">Beschreibung</label>
+                <input type="text" id="editDesc"
+                    style="padding: 10px; background: #334155; color: white; border: none; border-radius: 4px;">
+
+                <label style="font-size: 0.8rem; color: #aaa;">Typ</label>
+                <select id="editType">
+                    <option value="">Arbeit (Job)</option>
+                    <option value="PRIVATE">Privat</option>
+                </select>
+
+                <div style="display: flex; gap: 10px;">
+                    <div style="flex:1">
+                        <label style="font-size: 0.8rem; color: #aaa;">Start</label>
+                        <input type="datetime-local" id="editStart"
+                            style="width:100%; padding: 10px; background: #334155; color: white; border: none; border-radius: 4px;">
+                    </div>
+                    <div style="flex:1">
+                        <label style="font-size: 0.8rem; color: #aaa;">Ende</label>
+                        <input type="datetime-local" id="editEnd"
+                            style="width:100%; padding: 10px; background: #334155; color: white; border: none; border-radius: 4px;">
+                    </div>
+                </div>
+
+                <div class="controls" style="margin-top: 20px;">
+                    <button id="closeModalBtn" class="btn" style="background: #475569;">Abbrechen</button>
+                    <button id="saveEntryBtn" class="btn btn-primary">Speichern</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+        <div class="nav-item active" data-target="dashboard">
+            <ion-icon name="home-outline"></ion-icon>
+            <span>Home</span>
+        </div>
+        <div class="nav-item" data-target="data">
+            <ion-icon name="folder-open-outline"></ion-icon>
+            <span>Daten</span>
+        </div>
+        <div class="nav-item" data-target="timesheet">
+            <ion-icon name="calendar-outline"></ion-icon>
+            <span>Zeiten</span>
+        </div>
+        <div class="nav-item" onclick="window.location.href='/settings'">
+            <ion-icon name="settings-outline"></ion-icon>
+            <span>Setup</span>
+        </div>
+    </nav>
+
+    <div id="toast" class="toast">Notiz gespeichert!</div>
+
+    <script src="/static/timesheet.js?v=2"></script>
+    <script>
+        // --- Elements ---
+        const noteContent = document.getElementById('noteContent');
+        const noteCategory = document.getElementById('noteCategory');
+        const saveBtn = document.getElementById('saveNoteBtn');
+        const recordBtn = document.getElementById('recordBtn');
+        const toast = document.getElementById('toast');
+
+        // --- Voice Recognition Setup ---
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition;
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.lang = 'de-DE';
+            recognition.continuous = false;
+            recognition.interimResults = false;
+
+            recognition.onstart = () => {
+                recordBtn.classList.add('recording');
+            };
+
+            recognition.onend = () => {
+                recordBtn.classList.remove('recording');
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                // Append or set logic
+                if (noteContent.value) {
+                    noteContent.value += " " + transcript;
+                } else {
+                    noteContent.value = transcript;
+                }
+            };
+
+            recordBtn.addEventListener('click', () => {
+                if (recordBtn.classList.contains('recording')) {
+                    recognition.stop();
+                } else {
+                    recognition.start();
+                }
+            });
+        } else {
+            recordBtn.style.display = 'none'; // Hide if not supported
+            console.log("Web Speech API not supported.");
+        }
+
+        // --- Save Note Logic ---
+        saveBtn.addEventListener('click', async () => {
+            const content = noteContent.value.trim();
+            const category = noteCategory.value;
+
+            if (!content) return;
+
+            // Change Button State
+            const originalText = saveBtn.innerHTML;
+            saveBtn.innerHTML = '<ion-icon name="sync-outline"></ion-icon> Sende...';
+            saveBtn.disabled = true;
+
+            try {
+                const response = await fetch('/api/notes/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ content, category })
+                });
+
+                if (response.ok) {
+                    noteContent.value = '';
+                    showToast(`Gespeichert als ${category}`);
+                } else {
+                    showToast('Fehler beim Speichern', true);
+                }
+            } catch (error) {
+                console.error(error);
+                showToast('Verbindungsfehler', true);
+            } finally {
+                saveBtn.innerHTML = originalText;
+                saveBtn.disabled = false;
+            }
+        });
+
+        function showToast(message, isError = false) {
+            toast.textContent = message;
+            toast.style.backgroundColor = isError ? 'var(--danger-color)' : 'var(--success-color)';
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // --- Timer Logic ---
+        const timerDisplay = document.getElementById('timerDisplay');
+        const timerStatus = document.getElementById('timerStatus');
+        const startTimerBtn = document.getElementById('startTimerBtn');
+        const stopTimerBtn = document.getElementById('stopTimerBtn');
+        let timerInterval;
+        let startTimeTime; // Date object
+
+        async function checkCurrentTimer() {
+            try {
+                const res = await fetch('/api/time/current');
+                const data = await res.json();
+                if (data) {
+                    // Timer läuft
+                    const startRaw = new Date(data.start_time + "Z"); // UTC handling hack if needed, or just let JS parse ISO
+                    startTimeTime = startRaw;
+                    setTimerRunning(true);
+                } else {
+                    setTimerRunning(false);
+                }
+            } catch (e) {
+                console.error("Timer check failed", e);
+            }
+        }
+
+        function updateTimerDisplay() {
+            if (!startTimeTime) return;
+            const now = new Date();
+            // Zeitzonen Korrektur falls nötig, hier simpel:
+            // Da start_time in UTC gespeichert wird aber als ISO String kommt, 
+            // interpretiert JS new Date(iso_string) meist korrekt in lokaler Zeit.
+            // Wir berechnen einfach die Differenz.
+
+            // WICHTIG: Server liefert UTC ohne Z manchmal.
+            // Best practice: wir nehmen einfach local systime vs local systime diff.
+            // Da wir aber server startzeit nehmen...
+
+            // Einfacher Fix: Wir nehmen die Differenz jetzt vs Start und addieren sie.
+            // Besser: Wir nutzen einfach die Differenz in Millisekunden.
+
+            const diff = now - startTimeTime;
+            // In SQLModel default factory datetime.utcnow() -> naive UTC datetime.
+            // Wenn wir das im Frontend bekommen, müssen wir aufpassen.
+            // Wir nehmen an: Der Server liefert UTC Zeitstempel. `new Date(string + 'Z')` macht es lokal.
+
+            const seconds = Math.floor((diff / 1000) % 60);
+            const minutes = Math.floor((diff / (1000 * 60)) % 60);
+            const hours = Math.floor((diff / (1000 * 60 * 60)));
+
+            timerDisplay.textContent =
+                `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        function setTimerRunning(isRunning) {
+            if (isRunning) {
+                startTimerBtn.style.display = 'none';
+                stopTimerBtn.style.display = 'flex';
+                timerStatus.textContent = "Läuft seit " + startTimeTime.toLocaleTimeString();
+                timerStatus.style.color = "var(--success-color)";
+                if (timerInterval) clearInterval(timerInterval);
+                timerInterval = setInterval(updateTimerDisplay, 1000);
+                updateTimerDisplay(); // immediate update
+            } else {
+                startTimerBtn.style.display = 'flex';
+                stopTimerBtn.style.display = 'none';
+                timerStatus.textContent = "Bereit";
+                timerStatus.style.color = "var(--text-secondary)";
+                timerDisplay.textContent = "00:00:00";
+                if (timerInterval) clearInterval(timerInterval);
+            }
+        }
+
+        startTimerBtn.addEventListener('click', async () => {
+            try {
+                const res = await fetch('/api/time/start', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ description: "Arbeit" })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    startTimeTime = new Date(); // Set local time to avoid timezone mess momentarily
+                    // Oder besser: 
+                    // startTimeTime = new Date(data.start_time + "Z");
+                    checkCurrentTimer(); // Re-sync with server
+                    showToast("Timer gestartet");
+                } else {
+                    showToast("Fehler bei Start", true);
+                }
+            } catch (e) { showToast("Error", true); }
+        });
+
+        stopTimerBtn.addEventListener('click', async () => {
+            try {
+                const res = await fetch('/api/time/stop', { method: 'POST' });
+                if (res.ok) {
+                    showToast("Timer gestoppt");
+                    // Wait a bit or immediately sync state
+                    await checkCurrentTimer();
+                    // setTimerRunning(false) is called inside checkCurrentTimer if data is null
+                } else {
+                    showToast("Fehler beim Stoppen", true);
+                }
+            } catch (e) { showToast("Error", true); }
+        });
+
+        // Init
+        checkCurrentTimer();
+
+        // --- Private Timer Logic ---
+        const privateDesc = document.getElementById('privateDesc');
+        const startPrivateBtn = document.getElementById('startPrivateBtn');
+        const stopPrivateBtn = document.getElementById('stopPrivateBtn');
+        const privateTimerStatus = document.getElementById('privateTimerStatus');
+
+        startPrivateBtn.addEventListener('click', async () => {
+            const desc = privateDesc.value || "Privat Projekt";
+            try {
+                const res = await fetch('/api/time/start', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ description: desc, project_tag: "PRIVATE" })
+                });
+                if (res.ok) {
+                    showToast("Privat-Zeit gestartet");
+                    checkCurrentTimer(); // Update generic timer state logic
+                }
+            } catch (e) { showToast("Error", true); }
+        });
+
+        stopPrivateBtn.addEventListener('click', async () => {
+            try {
+                const res = await fetch('/api/time/stop', { method: 'POST' });
+                if (res.ok) {
+                    showToast("Privat-Zeit gestoppt");
+                    checkCurrentTimer();
+                }
+            } catch (e) { showToast("Error", true); }
+        });
+
+        // Extend checkCurrentTimer to handle private state visually
+        // We override the setTimerRunning to handle split UI
+        const _originalSetTimerRunning = setTimerRunning;
+        setTimerRunning = function (isRunning) {
+            // Check if running timer is PRIVATE or WORK based on some side-channel info?
+            // Actually checkCurrentTimer creates `startTimeTime`.
+            // Ideally checkCurrentTimer should return the ENDPOINT data to know the tag.
+            // Let's patch checkCurrentTimer below.
+        }
+
+        // Redefine checkCurrentTimer to inspect project_tag
+        async function checkCurrentTimer() {
+            try {
+                const res = await fetch('/api/time/current');
+                const data = await res.json();
+
+                // Reset UIs
+                startTimerBtn.style.display = 'flex';
+                stopTimerBtn.style.display = 'none';
+                timerStatus.textContent = "Bereit";
+                startPrivateBtn.style.display = 'flex';
+                stopPrivateBtn.style.display = 'none';
+                privateTimerStatus.textContent = "Bereit";
+
+                if (data) {
+                    const startRaw = new Date(data.start_time + "Z");
+                    startTimeTime = startRaw;
+
+                    if (data.project_tag === "PRIVATE") {
+                        // Private UI active
+                        startPrivateBtn.style.display = 'none';
+                        stopPrivateBtn.style.display = 'flex';
+                        privateTimerStatus.textContent = "Läuft seit " + startTimeTime.toLocaleTimeString();
+                        privateTimerStatus.style.color = "var(--accent-color)";
+                        // Disable Work UI
+                        startTimerBtn.disabled = true;
+                    } else {
+                        // Work UI active
+                        startTimerBtn.style.display = 'none';
+                        stopTimerBtn.style.display = 'flex';
+                        timerStatus.textContent = "Läuft seit " + startTimeTime.toLocaleTimeString();
+                        timerStatus.style.color = "var(--success-color)";
+                        // Disable Private UI
+                        startPrivateBtn.disabled = true;
+
+                        if (timerInterval) clearInterval(timerInterval);
+                        timerInterval = setInterval(updateTimerDisplay, 1000);
+                        updateTimerDisplay();
+                    }
+                } else {
+                    // Enable both
+                    startTimerBtn.disabled = false;
+                    startPrivateBtn.disabled = false;
+                    timerDisplay.textContent = "00:00:00";
+                    if (timerInterval) clearInterval(timerInterval);
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        // --- Camera / Upload Logic ---
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const filePreview = document.getElementById('filePreview');
+        const fileName = document.getElementById('fileName');
+        const clearFileBtn = document.getElementById('clearFileBtn');
+        const uploadBtn = document.getElementById('uploadBtn');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                const file = e.target.files[0];
+                fileName.textContent = file.name;
+                filePreview.style.display = 'flex';
+                dropZone.style.display = 'none';
+                uploadBtn.disabled = false;
+            }
+        });
+
+        clearFileBtn.addEventListener('click', () => {
+            fileInput.value = '';
+            filePreview.style.display = 'none';
+            dropZone.style.display = 'block';
+            uploadBtn.disabled = true;
+        });
+
+        uploadBtn.addEventListener('click', async () => {
+            if (fileInput.files.length === 0) return;
+
+            const file = fileInput.files[0];
+            const formData = new FormData();
+            formData.append('file', file);
+
+            // UI Loading State
+            const originalText = uploadBtn.innerHTML;
+            uploadBtn.innerHTML = '<ion-icon name="sync-outline"></ion-icon> Uploading...';
+            uploadBtn.disabled = true;
+
+            try {
+                const response = await fetch('/api/upload/', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    showToast('Bild erfolgreich hochgeladen!');
+                    // Reset
+                    fileInput.value = '';
+                    filePreview.style.display = 'none';
+                    dropZone.style.display = 'block';
+                    uploadBtn.disabled = true;
+                } else {
+                    const err = await response.json();
+                    if (err.status === "simulated_success") {
+                        showToast('Erfolgreich (Simuliert: Webhook fehlt)', true);
+                    } else {
+                        showToast('Fehler: ' + (err.detail || 'Upload failed'), true);
+                    }
+                }
+            } catch (error) {
+                console.error(error);
+                showToast('Netzwerkfehler', true);
+            } finally {
+                uploadBtn.innerHTML = originalText;
+                // keep disabled if reset logic above worked, otherwise re-enable? 
+                // If reset logic ran, it's disabled. If it failed, we might want to retry.
+                if (fileInput.files.length > 0) uploadBtn.disabled = false;
+            }
+        });
+
+        // --- Fullscreen Logic ---
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        if (fullscreenBtn) {
+            fullscreenBtn.addEventListener('click', toggleFullscreen);
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch((err) => {
+                    console.log(`Error attempting to enable full-screen mode: ${err.message}`);
+                    showToast("Fehler: " + err.message, true);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,31 @@
+{
+    "name": "Companion AI",
+    "short_name": "Companion",
+    "start_url": "/",
+    "display": "standalone",
+    "id": "/?source=pwa",
+    "scope": "/",
+    "orientation": "portrait",
+    "background_color": "#0f172a",
+    "theme_color": "#0f172a",
+    "icons": [
+        {
+            "src": "/static/AppIcons/android/mipmap-hdpi/ic_launcher.png",
+            "sizes": "72x72",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "/static/AppIcons/android/mipmap-xxxhdpi/ic_launcher.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "/static/AppIcons/CAI-ICON.png",
+            "sizes": "1024x1024",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ]
+}
